@@ -1,0 +1,183 @@
+{
+ "elephant": {
+  "photos": [
+   1,
+   7,
+   2
+  ],
+  "sound": 1,
+  "voice": 1
+ },
+ "giraffe": {
+  "photos": [
+   6,
+   5,
+   7
+  ],
+  "voice": 1
+ },
+ "dog": {
+  "photos": [
+   4,
+   3,
+   6
+  ],
+  "sound": 2,
+  "voice": 1,
+  "trim": {
+   "start": 0,
+   "dur": 2.0
+  }
+ },
+ "cat": {
+  "photos": [
+   2,
+   5,
+   4
+  ],
+  "sound": 2,
+  "voice": 1
+ },
+ "cow": {
+  "photos": [
+   3,
+   6
+  ],
+  "sound": 2,
+  "voice": 1,
+  "trim": {
+   "start": 0.7,
+   "dur": 1.5
+  }
+ },
+ "pig": {
+  "photos": [
+   4,
+   5
+  ],
+  "sound": 1,
+  "voice": 1
+ },
+ "duck": {
+  "photos": [
+   1,
+   4,
+   3
+  ],
+  "sound": 4,
+  "voice": 1,
+  "trim": {
+   "start": 0.3,
+   "dur": 2.6
+  }
+ },
+ "sheep": {
+  "photos": [
+   6,
+   5,
+   3
+  ],
+  "sound": 3,
+  "voice": 1
+ },
+ "horse": {
+  "photos": [
+   1,
+   5,
+   2
+  ],
+  "sound": 2,
+  "voice": 1,
+  "trim": {
+   "start": 0.5,
+   "dur": 2.2
+  }
+ },
+ "lion": {
+  "photos": [
+   4,
+   6,
+   5
+  ],
+  "voice": 1
+ },
+ "monkey": {
+  "photos": [
+   3,
+   2
+  ],
+  "voice": 1
+ },
+ "rooster": {
+  "photos": [
+   1,
+   6,
+   3
+  ],
+  "sound": 1,
+  "voice": 1,
+  "trim": {
+   "start": 0.95,
+   "dur": 1.8
+  }
+ },
+ "noodles": {
+  "photos": [
+   6,
+   2
+  ],
+  "voice": 1
+ },
+ "pizza": {
+  "photos": [
+   10,
+   2,
+   11
+  ],
+  "voice": 1
+ },
+ "milk": {
+  "photos": [
+   15,
+   16
+  ],
+  "voice": 1
+ },
+ "cookie": {
+  "photos": [
+   1,
+   2
+  ],
+  "voice": 1
+ },
+ "icecream": {
+  "photos": [
+   2,
+   4,
+   5
+  ],
+  "voice": 1
+ },
+ "apple": {
+  "photos": [
+   3,
+   1
+  ],
+  "voice": 1
+ },
+ "banana": {
+  "photos": [
+   2,
+   1,
+   5
+  ],
+  "voice": 1
+ },
+ "strawberry": {
+  "photos": [
+   1,
+   2
+  ],
+  "voice": 1
+ }
+}
