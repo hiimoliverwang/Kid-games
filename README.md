@@ -27,5 +27,19 @@ Offline: `node tools/make_offline.mjs` (run after any change) writes `sw.js`, wh
 folder is served from a normal https website and added to the Home Screen, and `dist/naomi-playroom.html`, one 11 MB file
 with every photo and sound inside. Both were tested in headless Chrome with the network off, not on an iPad. The Claude
 artifact itself cannot work offline.
+Changes of 2026-12-20 for a loud plane and a child who touches with her whole hand:
+- Every game works with no sound. "Find it" and "who says that" show a small round picture of the one to find.
+- Everything answers when a finger lands (pointerdown through `tap()`), never on "click", so several fingers or a palm work.
+- Bubbles come in many kinds (plain colours, photos, tiny fast ones, a cluster that splits, a balloon, a heart, a gold star that pops all).
+- The single card game floats, flips on each tap, and flies away after three taps.
+- Finger painting has a sticker strip on the right: tap a sticker, then tap the paper.
+- The device's built-in voice is no longer used (Oliver found it robotic). Only recordings speak; sentences are left out.
+- New game "pop-up hills": things peek over six hills, a tap makes one jump out. The curtain peekaboo stays as it was.
+- Matching pairs allows any number of open cards; each turns back after 3 seconds unless its twin is open.
+- Mandarin: `tools/fetch_mandarin.mjs` adds `zh` to each thing in `assets/manifest.js` (a Lingua Libre recording from Wikimedia
+  Commons when one exists, otherwise nothing). Every second tap on a thing says it in Mandarin.
+- Site: https://hiimoliverwang.github.io/Kid-games/ (GitHub Pages from this branch). After any change run `node tools/make_offline.mjs`
+  and push; a device that opens the Home Screen icon with a connection saves the new version.
+
 Design rules that came from the research and from Oliver: real photos, real sounds, slow warm speech with pauses,
 repetition, no failure states, tap only (painting may slide), almost no effects.
