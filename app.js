@@ -407,9 +407,22 @@
       const strip = $('div', 'stickers', el), sdots = [];
       for (let k = 0; k < 5; k++) { const d = $('div', 'dot st', strip); d.st = fresh(k); d.appendChild(d.st.img); sdots.push(d);
         tap(d, () => { if (stick === d.st) { d.st = fresh(k + (Math.random() < 0.5 ? 1 : 0)); d.innerHTML = ''; d.appendChild(d.st.img); } stick = d.st; dots.forEach(o => o.classList.remove('sel')); sdots.forEach(o => o.classList.toggle('sel', o === d)); Snd.play(SFX('tick'), { vol: 0.5 }); }); }
+      // colouring pages: simple outlines that lie over the paint, so colour shows through and the lines stay. The new-page
+      // button clears the paper and brings the next one; the first page is blank and a blank one comes round again.
+      const PAGES = ['',
+        '<ellipse cx="112" cy="82" rx="52" ry="36"/><circle cx="58" cy="62" r="30"/><ellipse cx="76" cy="64" rx="13" ry="20"/><path d="M40 82c-4 20-2 36-14 46 8 6 20 2 24-10l6-28"/><path d="M82 112v26h18v-22M128 116v22h18v-30"/><path d="M163 76c8 4 10 12 8 20"/><circle cx="48" cy="56" r="3.500" fill="#3b3a36"/>',
+        '<path d="M34 76c22-34 70-38 104-4l30-24v60l-30-24c-34 34-82 30-104-8z"/><circle cx="64" cy="68" r="5"/><path d="M88 52c10 14 10 34 0 48M52 86c6 4 12 4 18 0"/><circle cx="24" cy="44" r="5"/><circle cx="34" cy="26" r="7"/>',
+        '<circle cx="100" cy="56" r="16"/><circle cx="100" cy="24" r="16"/><circle cx="130" cy="42" r="16"/><circle cx="122" cy="76" r="16"/><circle cx="78" cy="76" r="16"/><circle cx="70" cy="42" r="16"/><path d="M100 92v52M100 122c-14-18-34-14-38-4 12 10 28 10 38 4zM100 110c14-16 32-12 36-2-10 10-26 8-36 2z"/>',
+        '<path d="M100 44v68M100 60C80 20 30 22 34 58c2 20 30 26 66 10M100 60c20-40 70-38 66-2-2 20-30 26-66 10M100 84c-22 2-46 14-40 34 6 16 32 10 40-10M100 84c22 2 46 14 40 34-6 16-32 10-40-10"/><path d="M100 44c-4-12-10-18-18-20M100 44c4-12 10-18 18-20"/><circle cx="62" cy="50" r="7"/><circle cx="138" cy="50" r="7"/>',
+        '<path d="M40 138V74h100v64zM30 76l60-48 60 48M78 138v-34h24v34"/><rect x="108" y="88" width="22" height="20"/><path d="M119 88v20M108 98h22"/><circle cx="166" cy="30" r="14"/><path d="M166 8v-6M166 58v-6M188 30h6M138 30h6M182 14l4-4M150 46l-4 4M182 46l4 4M150 14l-4-4"/>',
+        '<path d="M22 110V86c0-6 4-10 10-10h18l16-26c2-4 6-6 10-6h44c4 0 8 2 10 6l16 26h20c6 0 10 4 10 10v24h-18M142 110H76M40 110H22"/><circle cx="58" cy="112" r="17"/><circle cx="58" cy="112" r="6"/><circle cx="160" cy="112" r="17"/><circle cx="160" cy="112" r="6"/><path d="M62 76h76l-12-20H74zM100 56v20"/>',
+        '<circle cx="100" cy="82" r="50"/><path d="M58 54L50 14l34 22M142 54l8-40-34 22"/><circle cx="80" cy="74" r="7"/><circle cx="120" cy="74" r="7"/><path d="M94 92h12l-6 8zM100 100c-2 10-12 12-18 6M100 100c2 10 12 12 18 6M60 90l-34-6M60 98l-32 8M140 90l34-6M140 98l32 8"/>',
+        '<path transform="translate(10 4) scale(.9)" d="M100 10l22 46 50 6-37 34 10 50-45-25-45 25 10-50-37-34 50-6z"/>',
+        '<ellipse cx="60" cy="50" rx="26" ry="32"/><ellipse cx="112" cy="40" rx="26" ry="32"/><ellipse cx="156" cy="62" rx="24" ry="30"/><path d="M60 82l-4 8h8zM112 72l-4 8h8zM156 92l-4 8h8zM60 90c6 18 30 30 44 54M112 80c-4 22-6 40-8 64M156 100c-14 14-40 26-52 44"/>'];
+      const lines = $('div', 'outline', el); let page = 0;
       const pal = $('div', 'pal', el); const dots = [];
       COLS.forEach(c => { const d = $('div', 'dot' + (c === col ? ' sel' : ''), pal); d.style.background = c; dots.push(d); tap(d, () => { col = c; stick = null; sdots.forEach(o => o.classList.remove('sel')); dots.forEach(o => o.classList.toggle('sel', o === d)); Snd.play(SFX('tick'), { vol: 0.5 }); }); });
-      const w = $('div', 'dot wipe', pal); w.innerHTML = ICON.wipe; tap(w, () => { Snd.play(SFX('whoosh'), { vol: 0.35 }); cv.style.transition = 'opacity .5s'; cv.style.opacity = 0; setTimeout(() => { cx.clearRect(0, 0, cv.width, cv.height); cv.style.opacity = 1; }, 520); });
+      const w = $('div', 'dot wipe', pal); w.innerHTML = ICON.wipe; tap(w, () => { Snd.play(SFX('whoosh'), { vol: 0.35 }); cv.style.transition = 'opacity .5s'; cv.style.opacity = 0; lines.style.opacity = 0; setTimeout(() => { cx.clearRect(0, 0, cv.width, cv.height); cv.style.opacity = 1; page = (page + 1) % PAGES.length; lines.innerHTML = PAGES[page] ? '<svg viewBox="0 0 200 150" fill="none" stroke="#3b3a36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + PAGES[page] + '</svg>' : ''; lines.style.opacity = 1; }, 520); });
       cleanup = () => removeEventListener('resize', size);
     });
   }
