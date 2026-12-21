@@ -36,6 +36,7 @@ Changes of 2026-12-20 for a loud plane and a child who touches with her whole ha
 - The device's built-in voice is no longer used (Oliver found it robotic). Only recordings speak; sentences are left out.
 - New game "pop-up hills": things peek over six hills, a tap makes one jump out. The curtain peekaboo stays as it was.
 - Matching pairs allows any number of open cards; each turns back after 3 seconds unless its twin is open.
+- New game "fireworks" took the home tile of "feed the animal" (Oliver did not get that one); `feed()` is still in app.js.
 - Mandarin: `tools/fetch_mandarin.mjs` adds `zh` to each thing in `assets/manifest.js` (a Lingua Libre recording from Wikimedia
   Commons when one exists, otherwise nothing). Every second tap on a thing says it in Mandarin.
 - Site: https://hiimoliverwang.github.io/Kid-games/ (GitHub Pages from this branch). After any change run `node tools/make_offline.mjs`

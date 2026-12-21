@@ -176,7 +176,7 @@
       const A = n => ANIMALS[n % Math.max(1, ANIMALS.length)];
       if (ITEMS.length >= 3) tile(A(0), ICON.bubble, () => bubbles());
       if (ITEMS.length >= 3) tile(A(1), ICON.walk, () => parade());
-      if (ANIMALS.length && FOODS.length >= 3) tile(A(3), ICON.feed, () => feed());
+      tile(null, '', () => fireworks(), 'firet'); // took the place of "feed the animal", which Oliver found unclear; feed() is still in the file
       if (ITEMS.length >= 2) { const before = g.children.length; tile(A(5), ICON.spark, () => wipe()); const c = g.children[before]; if (c) { const h = $('div', 'half', c); c.appendChild(c.querySelector('.badge')); } }
       if (ITEMS.length >= 3) tile(A(4), ICON.pair, () => pairs());
       if (ANIMALS.length) tile(A(6), ICON.ear, () => look(ANIMALS));
@@ -522,6 +522,50 @@
     });
   }
 
+  // fireworks: a night sky. Every finger that lands makes a firework right there, a moving finger leaves sparkles, and the sky
+  // sends up its own when nobody touches. Nothing to understand and no sound needed.
+  function fireworks() {
+    open('fire', (el, tk) => {
+      el.classList.add('night');
+      const cv = $('canvas', '', el); cv.id = 'sky'; const cx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }; size(); addEventListener('resize', size);
+      const HUE = [0, 28, 48, 120, 170, 200, 265, 300, 330]; let P = [], rockets = [], raf = 0, lastT = performance.now(), lastTouch = 0, nextAuto = 600; const lastPt = new Map();
+      function boom(x, y, big) {
+        const m = Math.min(cv.width, cv.height), kind = pick(['ball', 'ball', 'ring', 'double', 'willow', 'star']), h = pick(HUE), h2 = pick(HUE), n = big ? 90 : 64;
+        for (let i = 0; i < n; i++) {
+          const a = i / n * 6.283 + Math.random() * 0.1; let sp = m * (0.25 + Math.random() * 0.3) * (big ? 1.25 : 1), hue = h, life = 0.9 + Math.random() * 0.6, g = 0.16;
+          if (kind === 'ring') sp = m * 0.42; if (kind === 'double') { sp = m * (i % 2 ? 0.46 : 0.24); hue = i % 2 ? h : h2; }
+          if (kind === 'willow') { life = 1.6 + Math.random() * 0.6; g = 0.34; sp *= 0.8; } if (kind === 'star') sp = m * (0.2 + 0.26 * Math.abs(Math.cos(a * 2.5)));
+          P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, max: life, hue, g, r: (1.6 + Math.random() * 1.8) * dpr });
+        }
+        P.push({ x, y, vx: 0, vy: 0, life: 0.18, max: 0.18, hue: h, g: 0, r: m * 0.07, flash: true });
+        if (P.length > 1600) P = P.slice(P.length - 1600);
+        Snd.play(SFX(pick(['pop_m', 'pop_l', 'pop_s'])), { vol: 0.55, rate: 0.7 + Math.random() * 0.5 });
+      }
+      const pt = e => ({ x: e.clientX * dpr, y: e.clientY * dpr });
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); const p = pt(e); lastTouch = performance.now(); lastPt.set(e.pointerId, p); boom(p.x, p.y); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+      cv.addEventListener('pointermove', e => {
+        const a = lastPt.get(e.pointerId); if (!a) return; const p = pt(e), d = Math.hypot(p.x - a.x, p.y - a.y); if (d < 14 * dpr) return; lastPt.set(e.pointerId, p); lastTouch = performance.now();
+        for (let i = 0; i < 4; i++) P.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 160 * dpr, vy: (Math.random() - 0.5) * 160 * dpr, life: 0.7, max: 0.7, hue: (performance.now() / 6 + i * 20) % 360, g: 0.1, r: (2 + Math.random() * 2) * dpr });
+      });
+      const up = e => lastPt.delete(e.pointerId); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      function frame(t) {
+        if (tk !== gen) return; const dt = Math.min(50, t - lastT) / 1000; lastT = t; const m = Math.min(cv.width, cv.height);
+        cx.globalCompositeOperation = 'source-over'; cx.fillStyle = 'rgba(9,12,38,0.24)'; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = 'lighter';
+        if (t - lastTouch > 1800 && t > nextAuto) { rockets.push({ x: cv.width * (0.15 + Math.random() * 0.7), y: cv.height, ty: cv.height * (0.18 + Math.random() * 0.4), hue: pick(HUE) }); nextAuto = t + 900 + Math.random() * 1300; }
+        for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y -= cv.height * 0.9 * dt; cx.fillStyle = 'hsl(' + r.hue + ',100%,80%)'; cx.beginPath(); cx.arc(r.x, r.y, 3 * dpr, 0, 6.283); cx.fill(); if (r.y <= r.ty) { rockets.splice(i, 1); boom(r.x, r.y, true); } }
+        for (let i = P.length - 1; i >= 0; i--) {
+          const p = P[i]; p.life -= dt; if (p.life <= 0) { P.splice(i, 1); continue; }
+          p.vx *= 1 - 1.9 * dt; p.vy = p.vy * (1 - 1.9 * dt) + m * p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; const k = p.life / p.max;
+          cx.globalAlpha = p.flash ? k * 0.6 : Math.min(1, k * 1.6); cx.fillStyle = 'hsl(' + p.hue + ',100%,' + (p.flash ? 85 : 55 + 25 * k) + '%)';
+          cx.beginPath(); cx.arc(p.x, p.y, p.flash ? p.r * (1.6 - k) : p.r * (0.5 + 0.5 * k), 0, 6.283); cx.fill();
+        }
+        cx.globalAlpha = 1; raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame); cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+    });
+  }
+
   // parade: animals walk across the screen and never stop. A tap makes one jump, say its name and make its sound.
   function parade() {
     open('parade', (el, tk) => {
@@ -692,7 +736,7 @@
   }
 
   window.__state = () => ({ scene: sceneName, items: ITEMS.length, animals: ANIMALS.length, foods: FOODS.length, voiced: VOICED.length, audio: Snd.state, loaded: Snd.loaded, errs: window.__errs || 0 });
-  window.__go = n => ({ home, hills, peek, find, listen, paint, bubbles, parade, feed, wipe, pairs, animals: () => look(ANIMALS), foods: () => look(FOODS) }[n] || home)();
+  window.__go = n => ({ home, fireworks, hills, peek, find, listen, paint, bubbles, parade, feed, wipe, pairs, animals: () => look(ANIMALS), foods: () => look(FOODS) }[n] || home)();
   window.addEventListener('error', () => { window.__errs = (window.__errs || 0) + 1; });
   home();
 })();
