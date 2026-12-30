@@ -39,6 +39,11 @@ Changes of 2026-12-20 for a loud plane and a child who touches with her whole ha
 - New game "fireworks" took the home tile of "feed the animal" (Oliver did not get that one); `feed()` is still in app.js.
 - Mandarin: `tools/fetch_mandarin.mjs` adds `zh` to each thing in `assets/manifest.js` (a Lingua Libre recording from Wikimedia
   Commons when one exists, otherwise nothing). Every second tap on a thing says it in Mandarin.
+- Bilingual (2026-12-30): every tap on a thing says the word in English and in Mandarin, one after the other; which one comes first
+  swaps on each tap. A word strip at the bottom shows the English word, the Chinese characters and the pinyin (table `ZH` in app.js),
+  with the language being spoken in dark. 17 of 20 things have a Mandarin recording. Monkey (`Zh-hóuzi.ogg`) and rooster
+  (the recording says 鸡, "chicken") were added by hand to `candidates/zh/`. Giraffe, duck and pizza have no free Mandarin
+  recording on Commons; they are spoken in English only but still show characters and pinyin.
 - Site: https://hiimoliverwang.github.io/Kid-games/ (GitHub Pages from this branch). After any change run `node tools/make_offline.mjs`
   and push; a device that opens the Home Screen icon with a connection saves the new version.
 

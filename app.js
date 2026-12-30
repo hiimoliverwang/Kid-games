@@ -11,6 +11,13 @@
     cookie: { type: 'food' }, icecream: { type: 'food', name: 'ice cream', a: '' }, apple: { type: 'food', a: 'an' },
     banana: { type: 'food' }, strawberry: { type: 'food' },
   };
+  // The Mandarin word and its pinyin for every thing. The caption shows them even when no recording of the word was found.
+  const ZH = {
+    elephant: ['大象', 'dà xiàng'], giraffe: ['长颈鹿', 'cháng jǐng lù'], dog: ['狗', 'gǒu'], cat: ['猫', 'māo'], cow: ['牛', 'niú'], pig: ['猪', 'zhū'],
+    duck: ['鸭子', 'yā zi'], sheep: ['羊', 'yáng'], horse: ['马', 'mǎ'], lion: ['狮子', 'shī zi'], monkey: ['猴子', 'hóu zi'], rooster: ['鸡', 'jī'],
+    noodles: ['面条', 'miàn tiáo'], pizza: ['披萨', 'pī sà'], milk: ['牛奶', 'niú nǎi'], cookie: ['饼干', 'bǐng gān'], icecream: ['冰淇淋', 'bīng qí lín'],
+    apple: ['苹果', 'píng guǒ'], banana: ['香蕉', 'xiāng jiāo'], strawberry: ['草莓', 'cǎo méi'],
+  };
   const ORDER = Object.keys(CATALOG);
   const M = window.MANIFEST || { items: [] };
   const ITEMS = [];
@@ -18,7 +25,7 @@
     const m = (M.items || []).find(x => x.id === id);
     if (!m || !m.photos || !m.photos.length) continue;
     const c = CATALOG[id];
-    ITEMS.push({ id, type: c.type, name: c.name || id, a: c.a === undefined ? 'a' : c.a, plural: !!c.plural, photos: m.photos, sound: m.sound || null, voice: m.voice || null, zh: m.zh || null, lg: 0, p: Math.floor(Math.random() * m.photos.length) });
+    ITEMS.push({ id, type: c.type, name: c.name || id, a: c.a === undefined ? 'a' : c.a, plural: !!c.plural, photos: m.photos, sound: m.sound || null, voice: m.voice || null, zh: m.zh || null, han: ZH[id][0], pin: ZH[id][1], lg: 0, p: Math.floor(Math.random() * m.photos.length) });
   }
   const ANIMALS = ITEMS.filter(i => i.type === 'animal'), FOODS = ITEMS.filter(i => i.type === 'food'), VOICED = ANIMALS.filter(i => i.sound);
   const byId = id => ITEMS.find(i => i.id === id);
@@ -87,7 +94,7 @@
       return dur;
     }
     function hush() { for (const g in group) { try { group[g].stop(); } catch (e) {} } group = {}; }
-    return { load, unlock, play, hush, get state() { return ac ? ac.state : 'none'; }, get loaded() { return Object.keys(bufs).length; } };
+    return { load, unlock, play, hush, dur: u => bufs[u] ? bufs[u].duration : 0, get state() { return ac ? ac.state : 'none'; }, get loaded() { return Object.keys(bufs).length; } };
   })();
   const SFX = n => 'sfx/' + n + '.mp3';
   for (const n of ['ding', 'pluck', 'whoosh', 'tick', 'success', 'pop_s', 'pop_m', 'pop_l', 'pop_in']) Snd.load(SFX(n));
@@ -130,14 +137,25 @@
     if (d) await sleep(Math.min(d, 4) * 1000 + 250, tk);
   }
   async function nameOf(it, tk, text) { // a recorded human voice saying the word if we have one, else the device voice
+    if (!text) caption(it, 'en');
     if (it.voice && !text) { const d = Snd.play(it.voice.src, { g: 'word', vol: 1 }); if (d) { await sleep(d * 1000 + 200, tk); return; } }
     await say(text || cap(it.name) + '!', tk);
   }
-  // The Mandarin word: a recording if we have one, else the device's Chinese voice. Returns seconds started, 0 if nothing can say it.
+  // The Mandarin word, from a recording. Returns seconds started, 0 if there is no recording or it is not ready.
   function zhNow(it) {
     return it.zh && it.zh.src ? Snd.play(it.zh.src, { g: 'word', vol: 1 }) : 0;
   }
-  async function zhOf(it, tk) { if (!it.zh || !it.zh.src) return; await sleep(250, tk); const d = zhNow(it); if (d) await sleep(d * 1000 + 200, tk); }
+  async function zhOf(it, tk) { if (!it.zh || !it.zh.src) return; await sleep(250, tk); caption(it, 'zh'); const d = zhNow(it); if (d) await sleep(d * 1000 + 200, tk); }
+  // The word strip at the bottom of the screen: the thing's name in English, in Chinese characters and in pinyin.
+  // The language being spoken right now is the dark one. It is for the grown-up next to her; no game needs it.
+  let capEl = null, capT = 0;
+  function caption(it, lang) {
+    if (!capEl) { capEl = $('div', '', document.body); capEl.id = 'cap'; for (const k of ['en', 'han', 'pin']) $('span', k, capEl); }
+    capEl.children[0].textContent = it.name; capEl.children[1].textContent = it.han; capEl.children[2].textContent = it.pin;
+    capEl.lang = ''; capEl.children[1].lang = 'zh-Hans'; capEl.className = 'on ' + lang;
+    clearTimeout(capT); capT = setTimeout(() => { capEl.className = lang; }, 3200);
+  }
+  function captionOff() { if (capEl) { clearTimeout(capT); capEl.className = ''; } }
   function photo(it, advance) { if (advance) it.p = (it.p + 1) % it.photos.length; return U(it.photos[it.p].src); }
   function card(it, cls, parent, advance) {
     const c = $('div', 'card enter ' + (cls || ''), parent); const im = $('img', '', c); im.alt = it.name; im.src = photo(it, advance); c.item = it;
@@ -154,7 +172,7 @@
   // ---------- scenes ----------
   let sceneEl = null, sceneName = 'home', cleanup = null;
   function open(name, build) {
-    gen++; sceneAt = performance.now(); Speech.stop(); Snd.hush(); if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+    gen++; sceneAt = performance.now(); Speech.stop(); Snd.hush(); shoutT.forEach(clearTimeout); shoutT = []; captionOff(); if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
     const old = sceneEl; if (old) { old.classList.remove('on'); old.style.pointerEvents = 'none'; setTimeout(() => old.remove(), 500); }
     const el = sceneEl = $('div', 'scene', stage); sceneName = name;
     homeBtn.classList.toggle('hide', name === 'home'); infoBtn.style.display = name === 'home' ? '' : 'none';
@@ -440,13 +458,17 @@
   }
   const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   document.addEventListener('pointerdown', e => { const r = $('div', 'ripple', document.body); r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; setTimeout(() => r.remove(), 600); }, { capture: true, passive: true });
-  // Says a thing's name with the recorded word and then plays its own sound, at once and without waiting. Returns how long that takes (ms).
+  // Says a thing's name in both languages, one after the other, and then plays its own sound. It starts at once and never waits.
+  // Which language comes first swaps on every tap of that thing, so a child who taps fast still hears both. Returns how long it all takes (ms).
+  let shoutT = [];
   function shout(it, tk) {
-    Speech.stop(); let d = 0; const zh = it.zh && (it.lg++ % 2 === 1);
-    if (zh) d = zhNow(it);
-    if (!d) d = it.voice ? Snd.play(it.voice.src, { g: 'word', vol: 1 }) : 0;
-    if (!d) d = 0.2;
-    if (it.sound) setTimeout(() => { if (tk === gen) Snd.play(it.sound.src, { g: 'animal', vol: 0.85, max: 3 }); }, d * 1000 + 120);
+    Speech.stop(); shoutT.forEach(clearTimeout); shoutT = [];
+    const order = it.zh && (it.lg++ % 2 === 1) ? ['zh', 'en'] : ['en', 'zh'];
+    const sayNow = lang => { caption(it, lang); return lang === 'zh' ? zhNow(it) : (it.voice ? Snd.play(it.voice.src, { g: 'word', vol: 1 }) : 0); };
+    let d = sayNow(order[0]) || 0.2;
+    const has2 = order[1] === 'zh' ? !!(it.zh && it.zh.src) : !!it.voice;
+    if (has2) { const at = d * 1000 + 180; shoutT.push(setTimeout(() => { if (tk === gen) sayNow(order[1]); }, at)); d += 0.18 + (Snd.dur((order[1] === 'zh' ? it.zh : it.voice).src) || 0.9); }
+    if (it.sound) shoutT.push(setTimeout(() => { if (tk === gen) Snd.play(it.sound.src, { g: 'animal', vol: 0.85, max: 3 }); }, d * 1000 + 120));
     return d * 1000 + (it.sound ? 1600 : 200);
   }
 
@@ -730,7 +752,7 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const line = (what, c) => c ? '<p>' + esc(what) + ': ' + (/^https:\/\//.test(c.url || '') ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title || 'source') + '</a>' : esc(c.title || '')) + ' by ' + esc(c.author || 'unknown') + ', ' + esc(c.license || '') + '</p>' : '';
     let h = '<h2>Photo and sound credits</h2><p>Hold the little house for one second to leave a game. Photos were cropped and resized; recordings were trimmed.</p>';
-    for (const it of ITEMS) { it.photos.forEach(p => { h += line(cap(it.name) + ' photo', p.credit); }); if (it.sound) h += line(cap(it.name) + ' sound', it.sound.credit); if (it.voice) h += line('Word "' + it.name + '"', it.voice.credit); }
+    for (const it of ITEMS) { it.photos.forEach(p => { h += line(cap(it.name) + ' photo', p.credit); }); if (it.sound) h += line(cap(it.name) + ' sound', it.sound.credit); if (it.voice) h += line('Word "' + it.name + '"', it.voice.credit); if (it.zh) h += line('Mandarin word "' + it.han + '"', it.zh.credit); }
     h += '<p>Button sounds: SFX Kit by Wyzowl, CC0 1.0.</p>' + (M.note ? '<p>' + esc(M.note) + '</p>' : '');
     d.innerHTML = h; const x = $('div', 'x', d); x.textContent = '\u00d7'; x.addEventListener('click', () => d.remove());
   }

@@ -116,8 +116,28 @@
    "url": "https://commons.wikimedia.org/wiki/File:LL-Q727694_(cmn)-Shangkuanlc-%E7%8D%85%E5%AD%90.wav"
   }
  ],
- "monkey": [],
- "rooster": [],
+ "monkey": [
+  {
+   "n": 1,
+   "file": "monkey_1.mp3",
+   "text": "猴子",
+   "title": "Zh-hóuzi.ogg",
+   "author": "Yue Tan",
+   "license": "CC BY-SA 3.0 us",
+   "url": "https://commons.wikimedia.org/wiki/File:Zh-h%C3%B3uzi.ogg"
+  }
+ ],
+ "rooster": [
+  {
+   "n": 1,
+   "file": "rooster_1.mp3",
+   "text": "鸡",
+   "title": "LL-Q727694 (cmn)-Shangkuanlc-鸡.wav",
+   "author": "Speaker: Shangkuanlc Recorder: Shangkuanlc",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:LL-Q727694_(cmn)-Shangkuanlc-%E9%B8%A1.wav"
+  }
+ ],
  "noodles": [
   {
    "n": 1,

@@ -147,6 +147,15 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 .hill{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(#8fce6a,#6bb24a);border-radius:50% 50% 0 0/85% 85% 0 0;box-shadow:inset 0 .8vmin 0 rgba(255,255,255,.35);z-index:2}
 .spot.shake .hill{animation:wob .3s ease}
 /* credits + empty */
+/* word strip: English, Chinese characters, pinyin; the language being spoken is dark */
+#cap{position:fixed;left:50%;bottom:max(2.4vmin,env(safe-area-inset-bottom));transform:translate(-50%,160%);display:flex;align-items:baseline;gap:2.4vmin;white-space:nowrap;
+  padding:1.3vmin 3.4vmin;border-radius:5vmin;background:rgba(255,255,255,.94);box-shadow:0 .8vmin 2.4vmin var(--soft);z-index:6;pointer-events:none;
+  transition:transform .35s cubic-bezier(.3,1.3,.5,1),opacity .35s ease;opacity:0;font-weight:700;font-size:max(20px,4.4vmin);line-height:1.2}
+#cap.on{transform:translate(-50%,0);opacity:1}
+#cap span{color:#b9b3a6;transition:color .2s ease}
+#cap .han{font-family:"PingFang SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:1.15em}
+#cap .pin{font-weight:600;font-size:.7em}
+#cap.en .en,#cap.zh .han,#cap.zh .pin{color:var(--ink)}
 #credits{position:fixed;inset:0;background:rgba(244,239,230,.98);z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;padding:6vmin;box-sizing:border-box;touch-action:pan-y;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text}
 #credits h2{margin:0 0 1em}#credits p{margin:.35em 0}#credits a{color:#2a62b8}
 #credits .x{position:fixed;right:3vmin;top:3vmin;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 2px 8px var(--soft);cursor:pointer}
